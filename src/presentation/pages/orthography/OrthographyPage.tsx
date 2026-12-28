@@ -21,8 +21,8 @@ export default function OrthographyPage() {
     setIsLoading(true)
 
     setMessages((prev) => [...prev, { text, isGpt: false }])
-    //todo: use case
-    const {ok, message, userScore, errors} = await orthographyUseCase(text)
+    const {ok, message, userScore, errors} = await orthographyUseCase(text);
+    console.log(errors)
     if(ok){
       setMessages(prev=> ([...prev, 
         {text: message, 

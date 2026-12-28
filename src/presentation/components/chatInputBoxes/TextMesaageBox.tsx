@@ -21,9 +21,9 @@ export function TextMesaageBox({
   return (
     <form
       onSubmit={handleSendMessage}
-      className="flex flex-col h-12 gap-6 rounded-xl bg-white w-full"
+      className="flex flex-col h-12 gap-6 rounded-xl bg-white w-full  mb-8"
     >
-      <div className="w-full">
+      <div className="w-full flex flex-col gap-5">
         <input
           type="text"
           autoFocus
@@ -36,12 +36,11 @@ export function TextMesaageBox({
           value={message}
           onChange={(e) => setmessage(e.target.value)}
         />
+        <button className="btn-primary w-full flex items-center gap-1 justify-center">
+          <span className="mr-2"> Enviar</span>
+          <i className="fa-regular fa-paper-plane"></i>
+        </button>
       </div>
-
-      <button className="btn-primary w-full flex items-center gap-1 justify-center">
-        <span className="mr-2"> Enviar</span>
-        <i className="fa-regular fa-paper-plane"></i>
-      </button>
     </form>
   );
 }

@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   GptMessage,
   MyMessage,
   TextMesaageBox,
   TypingLoaders,
 } from "../../components";
-import { createThreadUseCase, postQuestionsUseCase } from "../../../core/use-cases";
+import { postQuestionsUseCase } from "../../../core/use-cases";
 
 interface Messages {
   text: string;
@@ -14,52 +14,35 @@ interface Messages {
 export default function AssistantPage() {
   const [isloading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<Messages[]>([]);
-  const [threadId, setThreadId] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const threadId = localStorage.getItem("threadId");
 
-    if (threadId) {
-      setThreadId(threadId);
-    } else {
-      createThreadUseCase()
-        .then((data) => {
-          setThreadId(data.data!);
-          localStorage.setItem("threadId", data.data!);
-        })
-        .catch((error) => console.error(error));
-    }
-  }, []);
-
-  useEffect(() => {
-    if (threadId) {
-      setMessages((prev) => [
-        ...prev,
-        { text: `ID del thread ${threadId}`, isGpt: true },
-      ]);
-    }
-  }, [threadId]);
 
   const handlePost = async (text: string) => {
     setIsLoading(true);
-
     setMessages((prev) => [...prev, { text, isGpt: false }]);
-    //todo: use case
-    if(!threadId) return
-    const resp = await postQuestionsUseCase({ question: text, threadId })
-    if(resp.ok){
-      for(const reply of resp.data! ){
-        for(const message of reply.content ){
-          setMessages((prev) => [...prev, { text:message, isGpt: (reply.role == 'assistant') }])
+    const resp = await postQuestionsUseCase({ question: text })
+    if (resp.ok) {
+      setError(null);
+      for (const reply of resp.data!) {
+        if (reply.role === 'assistant') {
+          setMessages((prev) => [...prev, { text: reply.content, isGpt: reply.role === 'assistant' }])
         }
       }
+    } else {
+      const message =
+        resp.error instanceof Error
+          ? resp.error.message
+          : "Error en la respuesta del servidor";
+      setError(message);
     }
-    setIsLoading(false);
 
-    // todo: message de gpt en true
+    setIsLoading(false);
   };
 
-  return (
+  return error ? (
+    <h2>{error}</h2>
+  ) : (
     <div className="chat-container">
       <div className="chat-messages">
         <div className="grid grid-cols-12 gap-y-2">

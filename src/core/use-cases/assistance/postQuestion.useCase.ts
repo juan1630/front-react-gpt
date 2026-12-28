@@ -1,11 +1,11 @@
 interface Props {
-    threadId:string
+    threadId?:string
     question: string
 }
 
 interface UserQuestionsResponse {
     role: string
-    content: string[]
+    content: string
 }
 
 export const postQuestionsUseCase = async ({ question, threadId }: Props) => {
@@ -28,7 +28,7 @@ export const postQuestionsUseCase = async ({ question, threadId }: Props) => {
     }
 
   } catch (error) {
-    return {ok: false}
-    // throw new Error('Error creating thread')
+    console.log(error)
+    return {ok: false, error: error }
   }
 };
